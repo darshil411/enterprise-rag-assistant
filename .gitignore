@@ -1,0 +1,26 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+genai311/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database and Offline Indexes (CRITICAL)
+chroma_db/
+*.pkl
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
