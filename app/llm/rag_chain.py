@@ -30,6 +30,7 @@ def format_context(documents):
 
 def ask_question(query, conversation, retrieval_service):
     logger.info(f"New query received: {query}")
+    total_start = time.time()
 
     # ==========================================
     # MEMORY CONTEXT
@@ -41,20 +42,20 @@ def ask_question(query, conversation, retrieval_service):
     # CONDITIONAL QUERY REWRITING
     # ==========================================
     final_query = query
+    rewrite_start = time.time()
 
     if needs_query_rewrite(query):
-        # 1. Instantiate the LLM to pass to the rewriter
         rewrite_llm = get_llm()
-        
-        # 2. Call rewrite_query with the EXACT parameters it expects in rewrite.py
         rewritten_query = rewrite_query(
             question=query,
             conversation=conversation, 
             llm=rewrite_llm             
         )
-
         logger.info(f"Query rewritten | Original: {query} | Rewritten: {rewritten_query}")
         final_query = rewritten_query
+        
+    rewrite_time = time.time() - rewrite_start
+    logger.info(f"Query rewriting step took {rewrite_time:.3f} sec")
 
     # ==========================================
     # HYBRID RETRIEVAL
@@ -63,18 +64,19 @@ def ask_question(query, conversation, retrieval_service):
     retrieved_docs = retrieval_service.hybrid_retriever.invoke(final_query)
     retrieval_time = time.time() - retrieval_start
 
-    logger.info(f"Retrieval completed in {retrieval_time:.2f} sec")
-    logger.info(f"Retrieved {len(retrieved_docs)} documents from hybrid retriever")
+    logger.info(f"Retrieval completed in {retrieval_time:.3f} sec. Retrieved {len(retrieved_docs)} docs.")
 
     # ==========================================
     # RERANKING
     # ==========================================
+    rerank_start = time.time()
     reranked_docs = rerank_documents(
         query=final_query,
         documents=retrieved_docs,
         top_k=5
     )
-    logger.info(f"Reranked to {len(reranked_docs)} documents")
+    rerank_time = time.time() - rerank_start
+    logger.info(f"Reranking completed in {rerank_time:.3f} sec. Reranked to {len(reranked_docs)} docs.")
 
     # ==========================================
     # CONTEXT FORMATTING
@@ -92,20 +94,6 @@ def ask_question(query, conversation, retrieval_service):
     )
 
     # ==========================================
-    # LLM RESPONSE
-    # ==========================================
-    llm = get_llm()
-
-    try:
-        response = llm.invoke(prompt)
-    except Exception as e:
-        logger.error(f"LLM generation failed: {str(e)}")
-        return {
-            "answer": "An error occurred while generating the response.",
-            "sources": []
-        }
-
-    # ==========================================
     # SOURCE EXTRACTION
     # ==========================================
     sources = []
@@ -118,23 +106,11 @@ def ask_question(query, conversation, retrieval_service):
             sources.append(source_info)
 
     logger.info(f"Sources used: {sources}")
-
-    # ==========================================
-    # FINAL RESPONSE PARSING (Multimodal Safe)
-    # ==========================================
-    raw_content = response.content
-    final_text = ""
-
-    if isinstance(raw_content, str):
-        final_text = raw_content
-    elif isinstance(raw_content, list):
-        for block in raw_content:
-            if isinstance(block, dict) and "text" in block:
-                final_text += block["text"]
-    else:
-        final_text = str(raw_content)
+    
+    total_prep_time = time.time() - total_start
+    logger.info(f"Total RAG preparation time: {total_prep_time:.3f} sec")
 
     return {
-        "answer": final_text,
+        "prompt": prompt,
         "sources": sources
     }

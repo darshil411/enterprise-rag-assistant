@@ -19,6 +19,7 @@ CHROMA_DB_DIR = BASE_DIR / "chroma_db"
 # Paths for persisted offline state
 BM25_INDEX_PATH = BASE_DIR / "chroma_db" / "bm25_index.pkl"
 CHUNKS_PATH = BASE_DIR / "chroma_db" / "chunks.pkl"
+LEDGER_PATH = BASE_DIR / "chroma_db" / "ledger.json"
 
 # Chunking configuration
 CHUNK_SIZE = 800

@@ -28,3 +28,14 @@ def load_pdf_documents(data_dir: Path):
         except Exception as e:
 
             logger.error(f"Failed loading {pdf_file.name}: {e}")
+
+def load_single_pdf(pdf_file: Path):
+    try:
+        loader = PyPDFLoader(str(pdf_file))
+        logger.info(f"Loading file: {pdf_file.name}")
+        for doc in loader.lazy_load():
+            # enrich metadata
+            doc.metadata["source_file"] = pdf_file.name
+            yield doc
+    except Exception as e:
+        logger.error(f"Failed loading {pdf_file.name}: {e}")

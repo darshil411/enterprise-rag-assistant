@@ -1,0 +1,22 @@
+[
+  {
+    "query": "What is the onboarding process for new engineering hires?",
+    "expected_source_file": "NexusAI Engineering Onboarding Guide.pdf"
+  },
+  {
+    "query": "How do I set up my local development environment?",
+    "expected_source_file": "NexusAI Engineering Onboarding Guide.pdf"
+  },
+  {
+    "query": "What are the recommended production guidelines for using LangChain?",
+    "expected_source_file": "Production Guidelines for LangChain Component Implementation.pdf"
+  },
+  {
+    "query": "How should memory components be managed in a production LangChain setup?",
+    "expected_source_file": "Production Guidelines for LangChain Component Implementation.pdf"
+  },
+  {
+    "query": "What is generative AI and how is it defined?",
+    "expected_source_file": "gen ai .pdf"
+  }
+]

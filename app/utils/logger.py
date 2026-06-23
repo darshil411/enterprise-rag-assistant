@@ -33,7 +33,7 @@ logger.propagate = False
 
 formatter = logging.Formatter(
     fmt=(
-        "%(asctime)s | "
+        "%(asctime)s.%(msecs)03d | "
         "%(levelname)s | "
         "%(message)s"
     ),
