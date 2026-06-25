@@ -1,22 +1,31 @@
 [
   {
-    "query": "What is the onboarding process for new engineering hires?",
+    "query": "What is the engineering rationale for standardizing on a specific minor version of Python rather than using the OS default?",
     "expected_source_file": "NexusAI Engineering Onboarding Guide.pdf"
   },
   {
-    "query": "How do I set up my local development environment?",
+    "query": "If I am working on a bug fix for Jira ticket 993 regarding a connection leak, what exactly should I name my git branch?",
     "expected_source_file": "NexusAI Engineering Onboarding Guide.pdf"
   },
   {
-    "query": "What are the recommended production guidelines for using LangChain?",
+    "query": "When setting up the local vector database, what specific distance metric must be configured to work properly with the normalized BGE large embeddings?",
     "expected_source_file": "Production Guidelines for LangChain Component Implementation.pdf"
   },
   {
-    "query": "How should memory components be managed in a production LangChain setup?",
+    "query": "If a developer tries to use a ConversationalRetrievalChain for a new feature, what architectural arguments should be used during code review to reject their pull request?",
     "expected_source_file": "Production Guidelines for LangChain Component Implementation.pdf"
   },
   {
-    "query": "What is generative AI and how is it defined?",
-    "expected_source_file": "gen ai .pdf"
+    "query": "Why does the architecture review board mandate a 128-token overlap when slicing documents into chunks?",
+    "expected_source_file": "Production Guidelines for LangChain Component Implementation.pdf"
+  }
+  ,
+  {
+    "query": "According to the Production Guidelines, what is the required configuration for the 'NexusGuard' authentication middleware when deploying to Kubernetes?",
+    "expected_source_file": null
+  },
+  {
+    "query": "What are the standard operating procedures for migrating the vector database from ChromaDB to Pinecone for cloud edge deployments?",
+    "expected_source_file": null
   }
 ]

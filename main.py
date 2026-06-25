@@ -1,4 +1,12 @@
 import os
+import warnings
+
+# Suppress noisy transformers __path__ alias warnings and HF Hub progress bars
+warnings.filterwarnings("ignore", message=".*__path__.*", category=UserWarning)
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
 from pathlib import Path
 from dotenv import load_dotenv # pyright: ignore[reportMissingImports]
 

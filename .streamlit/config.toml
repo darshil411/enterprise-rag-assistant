@@ -5,3 +5,9 @@ backgroundColor="#111827"
 secondaryBackgroundColor="#1f2937"
 textColor="#f9fafb"
 font="sans serif"
+
+[logger]
+level = "error"
+
+[client]
+showErrorDetails = true

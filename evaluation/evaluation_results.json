@@ -1,0 +1,62 @@
+{
+    "What specific Python patch must be added to the main.py entrypoint to bypass the ChromaDB SQLite version mismatch error?": {
+        "query": "What specific Python patch must be added to the main.py entrypoint to bypass the ChromaDB SQLite version mismatch error?",
+        "expected_source": "NexusAI Engineering Onboarding Guide.pdf",
+        "mrr": 1.0,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "answer": "I cannot answer this based on the provided documents. The retrieved context describes the ChromaDB SQLite version mismatch error and states that a patch needs to be added to `src/main.py` after running `pip install pysqlite3-binary`, but it does not provide the specific Python code for that patch [Source: NexusAI Engineering Onboarding Guide.pdf].",
+        "judge_groundedness": 5,
+        "judge_relevance": 5,
+        "judge_hallucination_risk": "LOW",
+        "judge_reasoning": "The assistant accurately states that the context describes the problem and the need for a patch, but does not provide the specific Python code for the patch, directly addressing the user's query and the limitations of the provided information."
+    },
+    "What are the allowed types for commit messages under the required Conventional Commits schema?": {
+        "query": "What are the allowed types for commit messages under the required Conventional Commits schema?",
+        "expected_source": "NexusAI Engineering Onboarding Guide.pdf",
+        "mrr": 1.0,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "answer": "Under the required Conventional Commits schema, the allowed types for commit messages are:\n\n*   `feat`\n*   `fix`\n*   `docs`\n*   `style`\n*   `refactor`\n*   `perf`\n*   `test`\n*   `chore`\n\n[Source: NexusAI Engineering Onboarding Guide.pdf, Page: 4]",
+        "judge_groundedness": 5,
+        "judge_relevance": 5,
+        "judge_hallucination_risk": "LOW",
+        "judge_reasoning": "The answer accurately lists all allowed commit message types directly from the provided context, fully addressing the user's query."
+    },
+    "Why is the use of legacy chains like ConversationalRetrievalChain and RetrievalQA explicitly forbidden in production?": {
+        "query": "Why is the use of legacy chains like ConversationalRetrievalChain and RetrievalQA explicitly forbidden in production?",
+        "expected_source": "Production Guidelines for LangChain Component Implementation.pdf",
+        "mrr": 1.0,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "answer": "The use of legacy chains such as `ConversationalRetrievalChain`, `RetrievalQA`, and `LLMChain` is explicitly forbidden in production due to several reasons:\n\n*   **Opaqueness**: Legacy chains are opaque, which prevents granular error handling.\n*   **Token Streaming**: Their opaqueness complicates token streaming.\n*   **Internal State Obfuscation**: They obfuscate the internal state of the prompt before it reaches the LLM provider.\n\nThese legacy classes are strictly deprecated, and their use in production is prohibited effective immediately [Source: Production Guidelines for LangChain Component Implementation.pdf].",
+        "judge_groundedness": 5,
+        "judge_relevance": 5,
+        "judge_hallucination_risk": "LOW",
+        "judge_reasoning": "The answer accurately and completely explains the reasons for forbidding legacy chains in production, directly citing the provided context."
+    },
+    "What specific parameters must be used when configuring the RecursiveCharacterTextSplitter, including chunk size, overlap, and separators?": {
+        "query": "What specific parameters must be used when configuring the RecursiveCharacterTextSplitter, including chunk size, overlap, and separators?",
+        "expected_source": "Production Guidelines for LangChain Component Implementation.pdf",
+        "mrr": 1.0,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "answer": "When configuring the `RecursiveCharacterTextSplitter`, the following mandatory parameters must be used:\n\n*   **chunk_size**: 1024 tokens (must use `from_tiktoken_encoder`, not characters)\n*   **chunk_overlap**: 128 tokens\n*   **separators**: `[\"\\n\\n\", \"\\n\", \" \", \"\"]`\n\n[Source: Production Guidelines for LangChain Component Implementation.pdf, Page 5]",
+        "judge_groundedness": 5,
+        "judge_relevance": 5,
+        "judge_hallucination_risk": "LOW",
+        "judge_reasoning": "The answer accurately and completely provides the mandatory parameters for RecursiveCharacterTextSplitter as specified in the provided context, including chunk size, overlap, and separators."
+    },
+    "What exact weight split must be configured between the Dense and Sparse retrievers when using the EnsembleRetriever?": {
+        "query": "What exact weight split must be configured between the Dense and Sparse retrievers when using the EnsembleRetriever?",
+        "expected_source": "Production Guidelines for LangChain Component Implementation.pdf",
+        "mrr": 1.0,
+        "precision_at_5": 0.2,
+        "recall_at_5": 1.0,
+        "answer": "When using the EnsembleRetriever, the weight split between the Dense and Sparse retrievers must be configured strictly at **70% Dense / 30% Sparse**.\n\nSpecifically:\n*   **Dense Weight**: 0.7\n*   **Sparse Weight**: 0.3\n\nThis configuration is mandatory [Source: Production Guidelines for LangChain Component Implementation.pdf, Page 3, 4].",
+        "judge_groundedness": 5,
+        "judge_relevance": 5,
+        "judge_hallucination_risk": "LOW",
+        "judge_reasoning": "The answer directly and accurately provides the exact weight split for the Dense and Sparse retrievers as specified in the context, including the specific percentages and decimal weights."
+    }
+}

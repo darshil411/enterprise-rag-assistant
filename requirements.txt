@@ -3,6 +3,7 @@ langchain-community
 langchain-core
 langchain-google-genai
 langchain-chroma
+langchain-groq
 
 pypdf
 
@@ -19,3 +20,5 @@ transformers
 torch
 
 tqdm
+
+tenacity

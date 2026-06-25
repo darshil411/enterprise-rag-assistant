@@ -1,6 +1,8 @@
+import os
 from typing import Literal
 from pydantic import BaseModel, Field
 from app.llm.gemini import get_llm
+from langchain_groq import ChatGroq
 from langchain_core.prompts import PromptTemplate
 
 class JudgeScore(BaseModel):
@@ -20,14 +22,30 @@ Assistant Answer: {answer}
 Provide your structured evaluation:
 """)
 
+def get_resilient_judge():
+    primary_llm = get_llm()
+    primary_judge = JUDGE_PROMPT | primary_llm.with_structured_output(JudgeScore)
+
+    groq_api_key = os.getenv("GROQ_API_KEY")
+    if groq_api_key:
+        fallback_llm = ChatGroq(model="llama3-70b-8192", api_key=groq_api_key, temperature=0)
+        fallback_judge = JUDGE_PROMPT | fallback_llm.with_structured_output(JudgeScore)
+        return primary_judge.with_fallbacks([fallback_judge])
+    
+    return primary_judge
+
 def evaluate_answer(query: str, context: str, answer: str) -> dict:
     """
-    Runs the LLM-as-a-Judge and returns a dictionary of the structured output.
+    Synchronous LLM-as-a-Judge evaluation.
     """
-    llm = get_llm()
-    structured_llm = llm.with_structured_output(JudgeScore)
-    
-    prompt = JUDGE_PROMPT.format(query=query, context=context, answer=answer)
-    result = structured_llm.invoke(prompt)
-    
+    judge = get_resilient_judge()
+    result = judge.invoke({"query": query, "context": context, "answer": answer})
+    return result.model_dump()
+
+async def aevaluate_answer(query: str, context: str, answer: str) -> dict:
+    """
+    Asynchronous LLM-as-a-Judge evaluation with automatic fallback.
+    """
+    judge = get_resilient_judge()
+    result = await judge.ainvoke({"query": query, "context": context, "answer": answer})
     return result.model_dump()
