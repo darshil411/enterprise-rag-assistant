@@ -3,7 +3,7 @@ import json
 import pickle
 from pathlib import Path
 
-from app.ingestion.loader import load_pdf_documents, load_single_pdf
+from app.ingestion.loader import load_documents, load_single_document
 from app.ingestion.splitter import split_documents
 from app.config.settings import RAW_DATA_DIR, LEDGER_PATH, CHUNKS_PATH, BM25_INDEX_PATH
 from app.utils.logger import logger
@@ -13,13 +13,14 @@ from app.retrieval.bm25_retriever import get_bm25_retriever
 
 def build_ingestion_pipeline():
     logger.info("Starting offline ingestion pipeline")
-    documents = list(load_pdf_documents(RAW_DATA_DIR))
+    documents = list(load_documents(RAW_DATA_DIR))
     chunks = split_documents(documents)
     
     # Check/Init Ledger
     ledger = {}
-    for pdf_file in RAW_DATA_DIR.glob("*.pdf"):
-        ledger[pdf_file.name] = get_file_md5(pdf_file)
+    for doc_file in RAW_DATA_DIR.iterdir():
+        if doc_file.is_file() and doc_file.suffix.lower() in [".pdf", ".docx", ".doc", ".pptx", ".ppt", ".html", ".htm"]:
+            ledger[doc_file.name] = get_file_md5(doc_file)
         
     os.makedirs(LEDGER_PATH.parent, exist_ok=True)
     with open(LEDGER_PATH, "w") as f:
@@ -46,7 +47,7 @@ def save_ledger(ledger: dict):
     with open(LEDGER_PATH, "w") as f:
         json.dump(ledger, f)
 
-def run_incremental_ingestion(pdf_files: list[Path], retrieval_service) -> tuple[bool, str]:
+def run_incremental_ingestion(files: list[Path], retrieval_service) -> tuple[bool, str]:
     """
     Returns (success, message).
     """
@@ -54,13 +55,13 @@ def run_incremental_ingestion(pdf_files: list[Path], retrieval_service) -> tuple
     ledger = load_ledger()
     
     new_files_to_process = []
-    for pdf_file in pdf_files:
-        file_hash = get_file_md5(pdf_file)
-        if pdf_file.name in ledger and ledger[pdf_file.name] == file_hash:
-            logger.info(f"Skipping {pdf_file.name}, already ingested with same hash.")
+    for file_path in files:
+        file_hash = get_file_md5(file_path)
+        if file_path.name in ledger and ledger[file_path.name] == file_hash:
+            logger.info(f"Skipping {file_path.name}, already ingested with same hash.")
             continue
-        new_files_to_process.append(pdf_file)
-        ledger[pdf_file.name] = file_hash
+        new_files_to_process.append(file_path)
+        ledger[file_path.name] = file_hash
         
     if not new_files_to_process:
         return False, "No new or modified files to ingest."
@@ -68,7 +69,7 @@ def run_incremental_ingestion(pdf_files: list[Path], retrieval_service) -> tuple
     # 1. Load & Split New Documents
     new_documents = []
     for pdf_file in new_files_to_process:
-        new_documents.extend(list(load_single_pdf(pdf_file)))
+        new_documents.extend(list(load_single_document(file_path)))
         
     new_chunks = split_documents(new_documents)
     

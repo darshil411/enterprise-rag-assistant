@@ -1,19 +1,8 @@
-import os
-
-from dotenv import load_dotenv # pyright: ignore[reportMissingImports]
-
-from langchain_google_genai import ChatGoogleGenerativeAI # pyright: ignore[reportMissingImports]
-
-
-load_dotenv()
-
+from app.gateways.client import get_gateway_llm
 
 def get_llm():
-
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
-        google_api_key=os.getenv("GOOGLE_API_KEY"),
-        temperature=0
-    )
-
-    return llm
+    """
+    Returns Portkey-proxied ChatOpenAI model instance.
+    Replaces direct LLM calls with the central resilient gateway.
+    """
+    return get_gateway_llm(feature="rag-chat")

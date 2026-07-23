@@ -1,24 +1,45 @@
+import sys
 import os
 import warnings
+from pathlib import Path
 
-# Suppress noisy transformers __path__ alias warnings and HF Hub progress bars
+# Fix Windows Terminal Encoding for Emojis
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+    
+# ==========================================
+# 1. SET PROJECT ROOT & SYSTEM PATH FIRST
+# ==========================================
+PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+# ==========================================
+# 2. ENVIRONMENT & WARNINGS SETUP
+# ==========================================
 warnings.filterwarnings("ignore", message=".*__path__.*", category=UserWarning)
 os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from pathlib import Path
-from dotenv import load_dotenv # pyright: ignore[reportMissingImports]
-
-# Load environment variables FIRST
+from dotenv import load_dotenv
 load_dotenv()
 
+# ==========================================
+# 3. STREAMLIT & APP IMPORTS
+# ==========================================
 import streamlit as st
 import time
 
+from app.guardrails.input_rails import initialize_input_rails
+from app.guardrails.output_rails import run_output_guardrails
 from app.llm.rag_chain import ask_question
 from app.llm.gemini import get_llm
-from app.memory.conversation_manager import ConversationManager # pyright: ignore[reportMissingImports]
+from app.memory.conversation_manager import ConversationManager
 from app.config.settings import RAW_DATA_DIR
 from app.ingestion.pipeline import run_incremental_ingestion
 
@@ -66,10 +87,10 @@ if "conversation" not in st.session_state:
 with st.sidebar:
     st.header("📚 Knowledge Base Management")
     st.markdown("---")
-    st.write("Upload new PDF documents to ingest into the vector database.")
+    st.write("Upload new documents to ingest into the vector database.")
     
     uploaded_files = st.file_uploader(
-        "Upload PDFs", type=["pdf"], accept_multiple_files=True
+        "Upload Documents", type=["pdf", "docx", "doc", "pptx", "ppt", "html"], accept_multiple_files=True
     )
     
     if st.button("Process Documents", type="primary", use_container_width=True) and uploaded_files:
@@ -144,75 +165,58 @@ user_query = st.chat_input(
 # ==========================================
 
 if user_query:
-
-    # --------------------------------------
-    # SHOW USER MESSAGE
-    # --------------------------------------
-
-    st.session_state.conversation.add_message(
-        "user",
-        user_query
-    )
-
+    st.session_state.conversation.add_message("user", user_query)
     with st.chat_message("user"):
         st.markdown(user_query)
 
-    # --------------------------------------
-    # GENERATE RESPONSE
-    # --------------------------------------
-
     with st.chat_message("assistant"):
+        current_retrieval_service = get_retrieval_service()
         
-        # Show detailed progress during the RAG pipeline run
-        with st.status("Searching enterprise knowledge...", expanded=True) as status:
-            st.write("Preparing query and retrieving context...")
-            # Ensure we have the latest (in case it was hot-reloaded)
-            current_retrieval_service = get_retrieval_service()
-            
+        with st.status("Evaluating security & retrieving context...", expanded=True) as status:
             result = ask_question(
                 query=user_query,
                 conversation=st.session_state.conversation,
                 retrieval_service=current_retrieval_service
             )
-            
+            status.update(label="Processing Complete", state="complete", expanded=False)
+
+        # Handle Guardrail Interception
+        if result.get("blocked", False):
+            response = result["answer"]
+            st.markdown(response)
+        else:
             prompt = result["prompt"]
+            context = result.get("context", "")
             sources = result["sources"]
-            status.update(label="Context retrieved. Generating response...", state="complete", expanded=False)
 
-        # ----------------------------------
-        # STREAMING RESPONSE
-        # ----------------------------------
-        llm = get_llm()
-        
-        def stream_generator():
-            try:
-                response_stream = llm.stream(prompt)
-                for chunk in response_stream:
-                    if chunk.content:
-                        yield chunk.content
-            except Exception as e:
-                import logging
-                logging.getLogger("enterprise_rag").error(f"LLM generation failed: {str(e)}")
-                yield "An error occurred while generating the response."
-                
-        response = st.write_stream(stream_generator())
+            llm = get_llm()
+            
+            # Generate response from Gateway LLM
+            raw_response = ""
+            # Generate response from Gateway LLM
+            def stream_generator():
+                try:
+                    response_stream = llm.stream(prompt)
+                    for chunk in response_stream:
+                        if chunk.content:
+                            yield chunk.content
+                except Exception as e:
+                    import logging
+                    logging.getLogger("enterprise_rag").error(f"LLM generation failed: {str(e)}")
+                    yield "An error occurred while generating the response."
 
-        # ======================================
-        # SOURCES PANEL
-        # ======================================
+            # st.write_stream automatically returns the fully concatenated string!
+            raw_response = st.write_stream(stream_generator())
+            
+            # Apply Output Guardrails (PII scrubbing, leakage, groundedness)
+            response = run_output_guardrails(raw_response, context)
 
-        if sources:
-            with st.expander("📄 Sources Used", expanded=False):
-                for source in sources:
-                    st.markdown(
-                        f"- **{source.get('source_file', 'unknown')}** "
-                        f"(Page: {source.get('page', 'N/A')})"
-                    )
+            if sources:
+                with st.expander("Sources Used", expanded=False):
+                    for source in sources:
+                        st.markdown(
+                            f"- **{source.get('source_file', 'unknown')}** "
+                            f"(Page: {source.get('page', 'N/A')})"
+                        )
 
-    # --------------------------------------
-    # STORE ASSISTANT RESPONSE
-    # --------------------------------------
-    st.session_state.conversation.add_message(
-        "assistant",
-        response
-    )
+    st.session_state.conversation.add_message("assistant", response)

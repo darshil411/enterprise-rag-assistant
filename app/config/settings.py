@@ -26,3 +26,19 @@ CHUNK_SIZE = 800
 CHUNK_OVERLAP = 150
 # Batch size for processing
 BATCH_SIZE = 32
+
+# ==========================================
+# GATEWAY & GUARDRAILS CONFIGURATION
+# ==========================================
+# Portkey Gateway Settings
+PORTKEY_API_KEY = os.getenv("PORTKEY_API_KEY", "")
+PORTKEY_GEMINI_VK = os.getenv("PORTKEY_GEMINI_VK", "gemini-vkey")
+PORTKEY_GROQ_VK = os.getenv("PORTKEY_GROQ_VK", "groq-vkey")
+PORTKEY_CEREBRAS_VK = os.getenv("PORTKEY_CEREBRAS_VK", "cerebras-vkey")
+PORTKEY_OPENROUTER_VK = os.getenv("PORTKEY_OPENROUTER_VK", "openrouter-vkey")
+PORTKEY_CONFIG_SLUG = os.getenv("PORTKEY_CONFIG_SLUG", "")
+# Direct key for NeMo Guardrails
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+
+# Input Guardrails Capper limits
+MAX_QUERY_CHAR_LIMIT = 2000
